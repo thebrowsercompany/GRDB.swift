@@ -287,6 +287,13 @@ private struct _RowDecoder<R: FetchableRecord>: Decoder {
             {
                 // Prefer DatabaseValueConvertible decoding over Decodable.
                 // This allows decoding Date from String, or DatabaseValue from NULL.
+                #if os(Windows)
+                if type == URL.self {
+                    UntaggedURLProperty.report(record: R.self, column: column)
+                    return try UntaggedURLProperty.StoredURL
+                        .decodeIfPresent(fromRow: row, atUncheckedIndex: index)?.url as! T?
+                }
+                #endif
                 if type == Data.self {
                     return try R
                         .databaseDataDecodingStrategy(for: column)
@@ -336,6 +343,13 @@ private struct _RowDecoder<R: FetchableRecord>: Decoder {
             {
                 // Prefer DatabaseValueConvertible decoding over Decodable.
                 // This allows decoding Date from String, or DatabaseValue from NULL.
+                #if os(Windows)
+                if type == URL.self {
+                    UntaggedURLProperty.report(record: R.self, column: column)
+                    return try UntaggedURLProperty.StoredURL
+                        .decode(fromRow: row, atUncheckedIndex: index).url as! T
+                }
+                #endif
                 if type == Data.self {
                     return try R
                         .databaseDataDecodingStrategy(for: column)
