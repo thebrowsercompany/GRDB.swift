@@ -1,0 +1,46 @@
+BCNY fork of GRDB.swift
+=======================
+
+This is The Browser Company's fork of GRDB.swift
+(https://github.com/groue/GRDB.swift). Upstream's own documentation is in
+README.md.
+
+Why this fork exists
+--------------------
+
+The fork keeps databases written on Windows readable.
+
+Before GRDB 7.10, GRDB had no database conversion for Foundation's URL on
+Windows. A URL went through the Codable fallback, which stores it as a JSON
+string:
+
+    "https:\/\/example.com\/page"
+
+Since 7.10, GRDB on Windows stores a URL as plain text, as it does on other
+platforms:
+
+    https://example.com/page
+
+Upstream GRDB does not read the first format. Databases that our products
+wrote on Windows before that upgrade still hold it.
+
+In this fork, on Windows only, URL keeps writing the JSON format and reads
+both formats. NSURL has no database conversion on Windows, as before 7.10.
+Other platforms behave as upstream does. The change is in
+GRDB/Core/Support/Foundation/URL.swift.
+
+The fork is temporary. Once the URLs stored on Windows are converted to the
+plain format, we will return to upstream.
+
+Branches and tags
+-----------------
+
+- bcny-<version>: the upstream <version> tree, imported as one commit without
+  its history, followed by our changes. The current branch is bcny-7.12.1.
+- v<version>: the unchanged upstream import, for example v7.12.1.
+- v<version>-bcny.<nn>: a release of this fork, for example v7.12.1-bcny.01.
+  Pin dependencies to these tags.
+
+To list our changes on a branch:
+
+    git log v7.12.1..bcny-7.12.1
