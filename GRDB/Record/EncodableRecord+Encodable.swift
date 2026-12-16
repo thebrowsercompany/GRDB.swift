@@ -117,6 +117,14 @@ private class RecordEncoder<Record: EncodableRecord>: Encoder {
     }
     
     fileprivate func encode<T>(_ value: T, forKey key: any CodingKey) throws where T: Encodable {
+        #if os(Windows)
+        if let url = value as? URL {
+            let column = keyEncodingStrategy.column(forKey: key)
+            UntaggedURLProperty.report(record: Record.self, column: column)
+            _persistenceContainer[column] = UntaggedURLProperty.StoredURL(url: url).databaseValue
+            return
+        }
+        #endif
         if let data = value as? Data {
             let column = keyEncodingStrategy.column(forKey: key)
             let dbValue = try Record.databaseDataEncodingStrategy(for: column).encode(data)

@@ -24,10 +24,19 @@ platforms:
 Upstream GRDB does not read the first format. Databases that our products
 wrote on Windows before that upgrade still hold it.
 
-In this fork, on Windows only, URL keeps writing the JSON format and reads
-both formats. NSURL has no database conversion on Windows, as before 7.10.
-Other platforms behave as upstream does. The change is in
-GRDB/Core/Support/Foundation/URL.swift.
+In this fork, on Windows only:
+
+- URL and NSURL have no database conversion. Code that hands a URL to GRDB
+  directly does not compile. It has to say which format it stores, with a
+  type of its own.
+- The compiler cannot reject a URL property of a Codable record. The record
+  coder writes it in the JSON format and reads both formats. It also reports
+  the property: an assertion fails in a debug build, and
+  UntaggedURLProperty.reportHandler is called if it is set.
+
+Other platforms behave as upstream does. The changes are in
+GRDB/Core/Support/Foundation/URL.swift and in the record coders in
+GRDB/Record.
 
 The fork is temporary. Once the URLs stored on Windows are converted to the
 plain format, we will return to upstream.
